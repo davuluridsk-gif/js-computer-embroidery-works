@@ -76,7 +76,7 @@ footer{background:#4a0032;color:white;padding:25px;text-align:center}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL = "https://dptbvoqghfgyrrriqrzo.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "PASTE_YOUR_SUPABASE_PUBLISHABLE_KEY_HERE";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_0iMUrfzlEBNnCjJydR93eA_g9Qf8PtQ";
 const PHOTO_BUCKET = "customer_photos";
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
@@ -86,7 +86,7 @@ document.getElementById("orderForm").addEventListener("submit", async function(e
   const message = document.getElementById("orderMessage");
   const files = Array.from(document.getElementById("photos").files || []);
   if (files.length > 5) { message.textContent = "Please select up to 5 photos only."; return; }
-  if (SUPABASE_PUBLISHABLE_KEY === "PASTE_YOUR_SUPABASE_PUBLISHABLE_KEY_HERE") {
+  if (SUPABASE_PUBLISHABLE_KEY === "") {
     message.textContent = "Order form setup is not complete yet. Please contact us by WhatsApp.";
     return;
   }
