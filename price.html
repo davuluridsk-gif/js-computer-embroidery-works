@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JS Embroidery | Designs by Price</title>
+<style>
+:root{--wine:#74004d;--pink:#d41482;--pale:#fff2f9;--ink:#333}
+*{box-sizing:border-box}
+body{margin:0;background:#fff8fc;color:var(--ink);font-family:Arial,sans-serif}
+header{padding:25px 15px;text-align:center;color:#fff;background:linear-gradient(135deg,var(--wine),var(--pink))}
+header h1{margin:0 0 8px;font-size:clamp(23px,5vw,32px)}
+header p{margin:0;font-size:15px}
+main{max-width:1100px;margin:auto;padding:25px 16px 50px}
+h2{text-align:center;color:var(--wine);margin:8px 0 10px;font-size:26px}
+.intro{text-align:center;color:#666;margin:0 0 24px;line-height:1.5}
+.price-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:13px}
+.price-button{border:1px solid #f0c4dd;background:#fff;border-radius:13px;padding:19px 8px;color:var(--wine);font-size:20px;font-weight:bold;cursor:pointer;box-shadow:0 3px 10px #ead9e2;transition:.15s}
+.price-button small{display:block;font-size:12px;font-weight:normal;color:#777;margin-top:7px}
+.price-button:hover,.price-button.active{background:var(--pink);color:#fff;border-color:var(--pink)}
+.price-button:hover small,.price-button.active small{color:#fff}
+#designArea{margin-top:28px;scroll-margin-top:15px}
+.panel{display:none;background:#fff;border:1px solid #f0c4dd;border-radius:15px;padding:20px;box-shadow:0 3px 12px #ead9e2}
+.panel.visible{display:block}
+.panel h3{margin:0 0 8px;text-align:center;color:var(--wine);font-size:22px}
+.empty{text-align:center;color:#777;padding:28px 10px;line-height:1.6;background:var(--pale);border-radius:10px}
+.design-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+.design-card{border:1px solid #f0d5e4;border-radius:10px;overflow:hidden;background:#fff;text-align:center}
+.design-card img{display:block;width:100%;height:190px;object-fit:contain;background:#fff2f9;cursor:zoom-in}
+.design-card p{margin:0;padding:10px;font-weight:bold;color:var(--wine)}
+.note{margin-top:22px;text-align:center;color:#777;font-size:13px;line-height:1.5}
+#zoomModal{display:none;position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.88);align-items:center;justify-content:center;padding:18px}
+#zoomModal.open{display:flex}
+#zoomModal img{max-width:96vw;max-height:88vh;object-fit:contain}
+#closeZoom{position:absolute;top:12px;right:18px;border:0;border-radius:50%;width:42px;height:42px;background:#fff;color:#333;font-size:28px;cursor:pointer}
+footer{text-align:center;background:#4a0032;color:#fff;padding:18px;font-size:13px}
+@media(max-width:480px){main{padding:20px 12px 38px}.price-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.price-button{padding:17px 5px}.design-card img{height:165px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>JS COMPUTER EMBROIDERY WORKS</h1>
+  <p>Beautiful Designs | Quality Work | Perfect Stitching</p>
+</header>
+<main>
+  <h2>Designs by Price</h2>
+  <p class="intro">Select a price to view the designs in that price range.</p>
+  <div class="price-grid" id="priceGrid" aria-label="Price categories"></div>
+  <section id="designArea" aria-live="polite">
+    <div class="panel" id="designPanel">
+      <h3 id="selectedPrice"></h3>
+      <div id="designContent" class="empty">Designs for this price will be added here.<br>Each design photo can be tapped to view it larger.</div>
+    </div>
+  </section>
+  <p class="note">Design photos will be added to their matching price category later. Tap any added photo to zoom in.</p>
+</main>
+<div id="zoomModal" role="dialog" aria-modal="true" aria-label="Zoomed design photo">
+  <button id="closeZoom" type="button" aria-label="Close">&times;</button>
+  <img id="zoomImage" alt="Zoomed embroidery design">
+</div>
+<footer>© 2026 JS Computer Embroidery Works</footer>
+<script>
+const prices = Array.from({length:15}, (_,i)=>600+i*100);
+const grid = document.getElementById('priceGrid');
+const panel = document.getElementById('designPanel');
+const selectedPrice = document.getElementById('selectedPrice');
+const designContent = document.getElementById('designContent');
+
+prices.forEach(price=>{
+  const button=document.createElement('button');
+  button.type='button';
+  button.className='price-button';
+  button.innerHTML=`₹${price.toLocaleString('en-IN')}<small>View Designs</small>`;
+  button.addEventListener('click',()=>{
+    document.querySelectorAll('.price-button').forEach(b=>b.classList.remove('active'));
+    button.classList.add('active');
+    selectedPrice.textContent=`₹${price.toLocaleString('en-IN')} Designs`;
+    panel.classList.add('visible');
+    // Design images can be added later inside the matching price section.
+    // Example: addDesignImages(700, ['images/prices/700/design1.jpg']);
+    const images = designImages[price] || [];
+    if(images.length){
+      designContent.className='design-grid';
+      designContent.innerHTML='';
+      images.forEach((src,index)=>{
+        const card=document.createElement('div');
+        card.className='design-card';
+        const img=document.createElement('img');
+        img.src=src; img.alt=`₹${price} embroidery design ${index+1}`;
+        img.addEventListener('click',()=>openZoom(src));
+        const caption=document.createElement('p');
+        caption.textContent=`Design ${index+1}`;
+        card.append(img,caption); designContent.append(card);
+      });
+    }else{
+      designContent.className='empty';
+      designContent.innerHTML='Designs for this price will be added here.<br>Each design photo can be tapped to view it larger.';
+    }
+    document.getElementById('designArea').scrollIntoView({behavior:'smooth',block:'start'});
+  });
+  grid.appendChild(button);
+});
+
+// Add image paths here later, under the correct price.
+// Example: 700: ['images/prices/700/design1.jpg', 'images/prices/700/design2.jpg']
+const designImages = {
+};
+
+const modal=document.getElementById('zoomModal');
+const zoomImage=document.getElementById('zoomImage');
+function openZoom(src){zoomImage.src=src;modal.classList.add('open');}
+function closeZoom(){modal.classList.remove('open');zoomImage.src='';}
+document.getElementById('closeZoom').addEventListener('click',closeZoom);
+modal.addEventListener('click',e=>{if(e.target===modal)closeZoom();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeZoom();});
+</script>
+</body>
+</html>
