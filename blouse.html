@@ -184,15 +184,17 @@ body {
         document.body.style.overflow = "";
     }
 
+    // Use pointerup so taps on touchscreens and mouse clicks both open the photo.
     // Delegation also supports any design photos added to this page later.
-    document.addEventListener("click", function (event) {
-        const photo = event.target.closest(".design-item img");
-        if (photo) {
-            zoomImage.src = photo.currentSrc || photo.src;
-            zoomLayer.classList.add("open");
-            zoomLayer.setAttribute("aria-hidden", "false");
-            document.body.style.overflow = "hidden";
-        }
+    document.addEventListener("pointerup", function (event) {
+        const target = event.target instanceof Element ? event.target : event.target.parentElement;
+        const photo = target && target.closest(".design-item img");
+        if (!photo) return;
+
+        zoomImage.src = photo.currentSrc || photo.src;
+        zoomLayer.classList.add("open");
+        zoomLayer.setAttribute("aria-hidden", "false");
+        document.body.style.overflow = "hidden";
     });
 
     closeButton.addEventListener("click", closeZoom);
